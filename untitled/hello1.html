@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>两字文案全屏随机弹窗</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background: #000;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .popup {
+      position: absolute;
+      width: 240px;
+      height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .popup-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: #000;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .status-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 16px;
+      z-index: 2000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<div class="status-bar" id="statusBar">正在准备弹窗...</div>
+
+<script>
+  // 两字文案集合
+  const tips = [
+    "压制", "绝境", "突破", "自我", "证明",
+    "巅峰", "枷锁", "答案", "依赖", "尽头",
+    "诠释", "冷静", "逆境", "自信", "无限",
+    "打破", "困局", "质疑", "逆转", "磨炼",
+    "极限", "止步", "假象", "结果", "终将",
+    "问鼎", "冷静", "挣脱", "限制", "领域",
+    "绝巅", "过去", "诀别", "回忆", "束缚",
+    "破镜", "零碎", "绝劣", "缺口", "细节",
+    "天赋", "突破", "诠释", "天赋", "专注",
+    "冷静", "细节", "手法", "摆脱", "心态",
+    "上限", "破局", "止步", "压制", "挣脱",
+    "冷静", "逃离", "看破", "逆转", "何为",
+    "注定", "打破", "希望", "承担", "绝望",
+    "质疑", "坠入", "实力", "黄昏", "终究",
+    "状态", "问鼎", "沉溺", "磨练", "心冷",
+    "自信", "破局", "假象", "约定", "尽头",
+    "巅峰", "答案", "离别", "责任", "保持",
+    "期盼", "诠释", "余光", "关于", "手法",
+    "依赖", "重拾", "失眠", "止步", "破碎",
+    "情绪", "改变", "坦诚", "极限", "宿命",
+    "回忆", "痛楚", "我能", "超级", "细节",
+    "吻别", "追逐", "释怀", "缠绕", "雨落",
+    "失落", "绝对", "枷锁", "奇迹", "糕手",
+    "放弃", "限制", "结果", "情绪", "终将",
+    "回眸", "真诚", "幻境", "沉沦", "击败",
+    "冰冷", "心绪", "天赋", "轨迹", "缘分",
+    "道歉", "随意", "突破", "手法", "绝境",
+    "自我", "证明", "巅峰", "枷锁", "答案",
+    "依赖", "尽头", "诠释", "冷静", "逆境",
+    "自信", "无限", "左右",
+  ];
+
+  // 弹窗设置
+  const popupWidth = 240;
+  const popupHeight = 120;
+  const popupCount = 150;
+  const displayDuration = 5000; // 5秒后关闭所有弹窗
+
+  // 存储所有弹窗的引用
+  const popups = [];
+
+  // 更新状态栏信息
+  function updateStatus(message) {
+    document.getElementById('statusBar').textContent = message;
+  }
+
+  // 生成随机颜色
+  function getRandomColor() {
+    const r = Math.floor(Math.random() * 56) + 200; // 200-255
+    const g = Math.floor(Math.random() * 56) + 200;
+    const b = Math.floor(Math.random() * 56) + 200;
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  // 生成随机位置
+  function getRandomPosition() {
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+
+    // 确保弹窗完全在屏幕内
+    const x = Math.floor(Math.random() * (screenWidth - popupWidth));
+    const y = Math.floor(Math.random() * (screenHeight - popupHeight));
+
+    return { x, y };
+  }
+
+  // 创建弹窗
+  function createPopup() {
+    const position = getRandomPosition();
+    const color = getRandomColor();
+    const text = tips[Math.floor(Math.random() * tips.length)];
+
+    // 创建弹窗元素
+    const popup = document.createElement('div');
+    popup.className = 'popup';
+    popup.style.left = `${position.x}px`;
+    popup.style.top = `${position.y}px`;
+    popup.style.backgroundColor = color;
+
+    // 创建文本元素
+    const textElement = document.createElement('div');
+    textElement.className = 'popup-text';
+    textElement.textContent = text;
+
+    popup.appendChild(textElement);
+    document.body.appendChild(popup);
+
+    return popup;
+  }
+
+  // 关闭所有弹窗
+  function closeAllPopups() {
+    popups.forEach(popup => {
+      if (popup && popup.parentNode) {
+        popup.parentNode.removeChild(popup);
+      }
+    });
+    popups.length = 0; // 清空数组
+    updateStatus("所有弹窗已关闭");
+  }
+
+  // 显示所有弹窗
+  async function showAllPopups() {
+    updateStatus(`正在显示弹窗 (0/${popupCount})`);
+
+    for (let i = 0; i < popupCount; i++) {
+      const popup = createPopup();
+      popups.push(popup);
+
+      updateStatus(`正在显示弹窗 (${i+1}/${popupCount})`);
+
+      // 等待一段时间再显示下一个弹窗
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
+    updateStatus(`已显示 ${popupCount} 个弹窗，5秒后全部关闭`);
+
+    // 5秒后关闭所有弹窗
+    setTimeout(closeAllPopups, displayDuration);
+  }
+
+  // 初始化
+  function init() {
+    // 确保页面加载完成后再显示弹窗
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showAllPopups);
+    } else {
+      showAllPopups();
+    }
+  }
+
+  // 启动程序
+  init();
+</script>
+</body>
+</html>
